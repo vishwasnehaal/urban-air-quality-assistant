@@ -65,9 +65,27 @@ if st.button("Analyze Air Quality"):
                 2. **Health & Outdoor Activity Advice** (for general public & sensitive groups)
                 3. **Actionable Tips** (masks, air purifiers, commuting tips)
                 """
-                response = client.models.generate_content(
-                    model="gemini-3.8-flash",
-                    contents=prompt,
-                )
+                response = None
+                for model_name in ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.8-flash"]:
+                    try:
+                        response = client.models.generate_content(
+                            model=model_name,
+                            contents=prompt,
+                        )
+                        break
+                    except Exception:
+                        continue
+
+                if response:
+                    st.markdown("---")
+                    st.markdown(response.text)
+                else:
+                    st.error("All AI models are temporarily busy. Please try again in a few seconds.")
+                    
+                #response = client.models.generate_content(
+                    #model="gemini-3.8-flash",
+                    #contents=prompt,
+                #)
+                
                 st.markdown("---")
                 st.markdown(response.text)
