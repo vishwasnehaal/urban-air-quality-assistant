@@ -45,7 +45,7 @@ st.image(
     use_container_width=True
 )
 
-st.title("🌿 Urban Air Quality Assistant")
+st.title("🌿 Urban Air Quality Assistant 🌿")
 st.write("Check real-time air quality for any city and get instant AI-powered health & safety advice.")
 
 api_key = st.secrets.get("GEMINI_API_KEY")
