@@ -80,12 +80,4 @@ if st.button("Analyze Air Quality"):
                     st.markdown("---")
                     st.markdown(response.text)
                 else:
-                    st.error("All AI models are temporarily busy. Please try again in a few seconds.")
-                    
-                #response = client.models.generate_content(
-                    #model="gemini-3.8-flash",
-                    #contents=prompt,
-                #)
-                
-                st.markdown("---")
-                st.markdown(response.text)
+                    st.error("All AI models are temporarily busy. Please try again in a few seconds.")  
