@@ -4,7 +4,7 @@ from google import genai
 
 st.set_page_config(page_title="Urban Air Quality Assistant", page_icon="🌿")
 
-st.title("🌿 Urban Air Quality Assistant")
+st.title("🌿 Urban Air Quality Assistant 🌿")
 st.write("Check real-time air quality for any city and get instant health & safety advice.")
 
 # Get API Key from Streamlit Secrets
@@ -66,7 +66,7 @@ if st.button("Analyze Air Quality"):
                 3. **Actionable Tips** (masks, air purifiers, commuting tips)
                 """
                 response = client.models.generate_content(
-                    model="gemini-2.5-flash",
+                    model="gemini-3.8-flash",
                     contents=prompt,
                 )
                 st.markdown("---")
