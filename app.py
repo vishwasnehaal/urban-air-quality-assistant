@@ -2,18 +2,57 @@ import streamlit as st
 import requests
 from google import genai
 
-st.set_page_config(page_title="Urban Air Quality Assistant", page_icon="🌿")
+st.set_page_config(page_title="Urban Air Quality Assistant", page_icon="🌿", layout="centered")
 
-st.title("🌿 Urban Air Quality Assistant 🌿")
-st.write("Check real-time air quality for any city and get instant health & safety advice.")
+# Custom Google Fonts & Modern UI Styling
+st.markdown("""
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap');
 
-# Get API Key from Streamlit Secrets
+    html, body, [class*="css"] {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    h1, h2, h3 {
+        font-family: 'Outfit', sans-serif !important;
+        letter-spacing: -0.5px;
+    }
+    .stButton > button {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        font-family: 'Outfit', sans-serif;
+        font-weight: 600;
+        border: none;
+        border-radius: 10px;
+        padding: 0.6rem 1.5rem;
+        transition: transform 0.15s ease;
+    }
+    .stButton > button:hover {
+        transform: translateY(-2px);
+        color: white;
+    }
+    div[data-testid="stMetric"] {
+        background-color: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        padding: 14px;
+        border-radius: 12px;
+    }
+    </style>
+""", unsafe_allow_html=True)
+
+# Header Banner Image (Clean Green Cityscape)
+st.image(
+    "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=1200&q=80",
+    use_container_width=True
+)
+
+st.title("🌿 Urban Air Quality Assistant")
+st.write("Check real-time air quality for any city and get instant AI-powered health & safety advice.")
+
 api_key = st.secrets.get("GEMINI_API_KEY")
 
 city = st.text_input("Enter a city name (e.g., Mumbai, Delhi, London, Tokyo):", "Mumbai")
 
 def get_air_quality(city_name):
-    # 1. Geocode city to lat/lon using free Open-Meteo Geocoding API (No key needed!)
     geo_url = f"https://geocoding-api.open-meteo.com/v1/search?name={city_name}&count=1"
     geo_res = requests.get(geo_url).json()
     if "results" not in geo_res:
@@ -23,7 +62,6 @@ def get_air_quality(city_name):
     lon = geo_res["results"][0]["longitude"]
     resolved_name = f"{geo_res['results'][0]['name']}, {geo_res['results'][0].get('country', '')}"
 
-    # 2. Fetch real-time Air Quality data (No key needed!)
     aq_url = f"https://air-quality-api.open-meteo.com/v1/air-quality?latitude={lat}&longitude={lon}&current=us_aqi,pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,ozone"
     aq_res = requests.get(aq_url).json()
     return resolved_name, aq_res.get("current", {})
@@ -38,7 +76,7 @@ if st.button("Analyze Air Quality"):
                 st.warning("City not found. Please check the spelling and try again.")
             else:
                 location_name, metrics = data
-                aqi = metrics.get("us_aqi", "N/A")
+                aqi = metrics.get("us_aqi", 0)
                 pm25 = metrics.get("pm2_5", "N/A")
                 pm10 = metrics.get("pm10", "N/A")
                 no2 = metrics.get("nitrogen_dioxide", "N/A")
@@ -50,7 +88,20 @@ if st.button("Analyze Air Quality"):
                 col3.metric("PM10 (µg/m³)", pm10)
                 col4.metric("NO₂ (µg/m³)", no2)
 
-                # Ask Gemini for actionable advice
+                # Dynamic Visual Indicator based on live AQI
+                if isinstance(aqi, (int, float)) and aqi <= 100:
+                    st.image(
+                        "https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?auto=format&fit=crop&w=1000&q=80",
+                        caption="Clean to Moderate Air Quality — Safe for outdoor activities",
+                        use_container_width=True
+                    )
+                else:
+                    st.image(
+                        "https://images.unsplash.com/photo-1532601224476-15c79f2f7a51?auto=format&fit=crop&w=1000&q=80",
+                        caption="Elevated Air Pollution — Take respiratory precautions outdoors",
+                        use_container_width=True
+                    )
+
                 client = genai.Client(api_key=api_key)
                 prompt = f"""
                 You are an expert Urban Air Quality Assistant. 
@@ -65,6 +116,7 @@ if st.button("Analyze Air Quality"):
                 2. **Health & Outdoor Activity Advice** (for general public & sensitive groups)
                 3. **Actionable Tips** (masks, air purifiers, commuting tips)
                 """
+
                 response = None
                 for model_name in ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.8-flash"]:
                     try:
@@ -80,4 +132,4 @@ if st.button("Analyze Air Quality"):
                     st.markdown("---")
                     st.markdown(response.text)
                 else:
-                    st.error("All AI models are temporarily busy. Please try again in a few seconds.")  
+                    st.error("All AI models are temporarily busy. Please try again in a few seconds.")
