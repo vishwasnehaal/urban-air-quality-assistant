@@ -1,4 +1,6 @@
-# Urban Air Quality Assistant 🌿
+# Aeropulse
+
+Urban Air Quality Assistant 🌿
 
 An AI-powered assistant that fetches real-time urban air quality metrics (US AQI, PM2.5, PM10, NO₂) for any city worldwide and generates actionable health and lifestyle recommendations using **Google Gemini**.
 
