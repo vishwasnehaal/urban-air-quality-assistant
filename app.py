@@ -45,6 +45,7 @@ st.image(
     use_container_width=True
 )
 
+st.title("AEROPULSE")
 st.title("🌿 Urban Air Quality Assistant 🌿")
 st.write("Check real-time air quality for any city and get instant AI-powered health & safety advice.")
 
