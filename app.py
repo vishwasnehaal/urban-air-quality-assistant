@@ -2,7 +2,7 @@ import streamlit as st
 import requests
 from google import genai
 
-st.set_page_config(page_title="Urban Air Quality Assistant", page_icon="🌿", layout="centered")
+st.set_page_config(page_title="Aeropulse", page_icon="🌿", layout="centered")
 
 # Custom Google Fonts & Modern UI Styling
 st.markdown("""
